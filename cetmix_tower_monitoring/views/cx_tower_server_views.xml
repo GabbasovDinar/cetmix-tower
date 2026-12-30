@@ -72,7 +72,10 @@
         />
         <field name="arch" type="xml">
             <xpath expr="//t[@t-name='card']/ul" position="after">
-                <div class="mt-1" groups="cetmix_tower_base.group_manager">
+                <div
+                    class="mt-1 d-flex flex-wrap align-items-center gap-1"
+                    groups="cetmix_tower_base.group_manager"
+                >
                     <field
                         name="monitoring_state"
                         widget="badge"
@@ -81,6 +84,17 @@
                         decoration-danger="monitoring_state in ('critical', 'stale')"
                         decoration-muted="monitoring_state == 'unknown'"
                     />
+                    <small
+                        t-if="record.kanban_metric_last_update.raw_value"
+                        class="ms-auto text-end text-muted"
+                    >
+                        <i
+                            class="fa fa-clock-o me-1"
+                            title="Last received"
+                            aria-hidden="true"
+                        />
+                        <field name="kanban_metric_last_update" />
+                    </small>
                 </div>
                 <div
                     t-if="record.kanban_metric_data.raw_value"

@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Cetmix OÜ
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class CxTowerServer(models.Model):
@@ -31,6 +31,22 @@ class CxTowerServer(models.Model):
         domain=[("metric_id.show_on_kanban", "=", True)],
         groups="cetmix_tower_base.group_manager",
     )
+    kanban_metric_last_update = fields.Datetime(
+        string="Last Metric Update",
+        compute="_compute_kanban_metric_last_update",
+        groups="cetmix_tower_base.group_manager",
+    )
+
+    @api.depends("kanban_metric_value_ids.last_update")
+    def _compute_kanban_metric_last_update(self):
+        """
+        Compute last update date
+        """
+        for server in self:
+            last_updates = server.kanban_metric_value_ids.mapped("last_update")
+            server.kanban_metric_last_update = max(
+                filter(None, last_updates), default=False
+            )
 
     def _get_metric_run_target(self):
         """Check cx.tower.metric.mixin for the function documentation"""
